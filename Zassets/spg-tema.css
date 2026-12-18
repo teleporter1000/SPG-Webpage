@@ -1,180 +1,66 @@
 /* ════════════════════════════════════════════════════════════════════
-   SPG — Tema común de la web (alineado con SPG Modpack-SYNC Installer)
-   Se carga al final del <head> de todas las páginas. Los selectores van
-   precedidos de "html" para ganar a los <style> en línea de cada página.
+   SPG — Ajustes comunes de la web
+   Solo contiene arreglos de tamaño/adaptación y lo añadido a petición
+   (buscador, noticia destacada partida, pie y vídeos). Los colores, botones
+   y fondos son los originales de cada página. Los selectores van precedidos
+   de "html" para ganar a los <style> en línea de cada página.
    ════════════════════════════════════════════════════════════════════ */
 
-:root {
-  /* Paleta del instalador (estilo Apple, modo oscuro) */
-  --spg-rojo:          #AD1519;
-  --spg-rojo-hover:    #C41E23;
-  --spg-rojo-pulsado:  #941115;
-  --spg-fondo:         #1C1C1E;  /* systemBackground elevado */
-  --spg-celda:         #2C2C2E;  /* secondarySystemGroupedBackground */
-  --spg-celda-hover:   #3A3A3C;
-  --spg-separador:     #38383A;
-  --spg-gris:          #636366;  /* systemGray */
-  --spg-etiqueta-2:    #98989F;  /* secondaryLabel */
-  --spg-etiqueta-3:    #636366;  /* tertiaryLabel */
-  --spg-verde:         #30D158;
-  --spg-radio:         12px;
-  --spg-radio-tarjeta: 18px;
-  --spg-azul:          #0A84FF;  /* systemBlue: anillo de foco */
-  --spg-texto:         #F5F5F7;
-  --spg-curva:         cubic-bezier(0.25, 0.1, 0.25, 1);
-  /* Grotesca negra (pie y noticia destacada) */
-  --spg-fuente-titular: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+/* Grotesca negra del pie y de la noticia destacada */
+:root { --spg-fuente-titular: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 
-  /* Variables que ya usan las páginas */
-  --pink:       var(--spg-rojo);
-  --pink-light: var(--spg-rojo-hover);
+/* Texto encontrado con el buscador de la lupa: marcado en rojo */
+::highlight(spg-busqueda) { background-color: #cc1a1a; color: #fff; }
+
+/* ── NAVBAR: letra original (15 px) escalada para que nunca se monte ── */
+/* La letra mide 15 px a partir de ~1340 px de ancho y por debajo se reduce
+   en proporción (como el logo de la portada), para que los enlaces no se
+   monten sobre el logo ni sobre el botón "Obtener Asistencia". */
+@media (min-width: 1051px) {
+  html:root { --nav-fs: clamp(11px, 1.12vw, 15px); }
+  html nav {
+    padding-left: calc(clamp(1.5rem, 2.5vw, 4rem) + env(safe-area-inset-left));
+    padding-right: calc(clamp(1.5rem, 2.5vw, 4rem) + env(safe-area-inset-right));
+  }
+  html .nav-link { font-size: var(--nav-fs); padding: 0.55em 1.1em; }
+  html .nav-btn-outline { font-size: var(--nav-fs); padding: 0.55em 1.1em; }
 }
-
-html body {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-html { scroll-behavior: smooth; color-scheme: dark; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-/* Titulares con el interletrado apretado de Apple */
-html h1, html h2, html h3,
-html .novedades-heading, html .videos-heading { letter-spacing: -0.022em; }
-
-/* Selección de texto en rojo SPG (en lugar del azul del sistema) */
-::selection { background: rgba(173, 21, 25, 0.85); color: #fff; }
-/* Texto encontrado con el buscador: igual que una selección */
-::highlight(spg-busqueda) { background-color: var(--spg-rojo); color: #fff; }
-
-/* Anillo de foco al navegar con teclado */
-html :focus-visible { outline: 3px solid rgba(10, 132, 255, 0.6); outline-offset: 2px; border-radius: 8px; }
-html :focus:not(:focus-visible) { outline: none; }
-
-/* Barra de desplazamiento fina y oscura */
-html { scrollbar-width: thin; scrollbar-color: var(--spg-celda-hover) transparent; }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--spg-celda-hover); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background-color: var(--spg-gris); }
-
-/* ── NAVBAR ─────────────────────────────────────────────────────────── */
-html nav.scrolled {
-  background: rgba(28, 28, 30, 0.72);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: 0 0.5px 0 var(--spg-separador);
-}
-html nav.menu-open { background: var(--spg-fondo) !important; box-shadow: none; }
-html .nav-dropdown { background: var(--spg-fondo); }
-html .nav-dropdown a:hover { background: var(--spg-celda); }
-/* Enlaces como en apple.com: sin mayúsculas forzadas, peso medio */
-html .nav-link {
-  text-transform: none;
-  letter-spacing: -0.005em;
-  font-weight: 500;
-  font-size: 15px;
-  color: rgba(245, 245, 247, 0.82);
-}
-html .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-html .nav-link.active { background: var(--spg-celda); color: #fff; }
-html .nav-icon-btn {
-  width: 34px; height: 34px;
-  justify-content: center;
-  border-radius: 50%;
-  transition: background 0.2s, color 0.2s;
-}
-html .nav-icon-btn:hover { background: rgba(255, 255, 255, 0.1); }
-html .nav-icon-btn svg { width: 16px; height: 16px; }
-
-/* Menú móvil a pantalla completa, como el de apple.com */
-html .nav-dropdown a {
-  text-transform: none;
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: rgba(245, 245, 247, 0.9);
-}
-html .nav-dropdown .dd-assist { font-size: 1rem; text-transform: none; }
-
-/* "Obtener Asistencia": píldora roja como el botón principal del instalador */
-html .nav-btn-outline {
-  border-color: transparent;
-  background: var(--spg-rojo);
-  color: #fff;
-  font-weight: 600;
-  letter-spacing: 0;
-  transition: background 0.18s;
-}
-html .nav-btn-outline:hover { background: var(--spg-rojo-hover); border-color: transparent; }
-html .nav-btn-outline:active { background: var(--spg-rojo-pulsado); }
-html .nav-dropdown .dd-assist {
-  background: var(--spg-rojo) !important;
-  border-color: var(--spg-rojo) !important;
-}
-html .nav-dropdown .dd-assist:hover {
-  background: var(--spg-rojo-hover) !important;
-  border-color: var(--spg-rojo-hover) !important;
-}
-
-/* En portátiles (1051–1250 px) los enlaces y el botón no caben a la vez: se
-   reduce el espaciado en lugar de esconder el botón. */
+/* Con la letra escalada el botón ya cabe entre 1051 y 1250 px */
 @media (max-width: 1250px) and (min-width: 1051px) {
-  html nav { padding-left: 2rem; padding-right: 2rem; }
-  html .nav-link { padding: 0.5rem 0.7rem; font-size: 13px; }
-  html .nav-btn-outline { display: inline-block; padding: 0.5rem 0.9rem; font-size: 13px; }
+  html .nav-btn-outline { display: inline-block; }
 }
 
-/* ── PORTADA: HERO ──────────────────────────────────────────────────── */
-/* Proporciones de la versión 2K (2560×1440): el logo ocupa 1400/2560 del
-   ancho y su centro cae al 13,5 % de la zona libre bajo el navbar. Así nunca
-   puede invadir el navbar, sea cual sea la resolución. */
+/* ── PORTADA: el logo y el backbanner escalan como en 2K ───────────── */
+/* En 2560×1440 el logo ocupa 1400/2560 del ancho y su centro cae al 13,5 %
+   de la zona libre bajo el navbar, así nunca invade el navbar. */
 html .hero-center-logo {
   width: min(1400px, 54.7vw);
   max-width: none;
   top: calc(var(--nav-h) + (100% - var(--nav-h)) * 0.135);
 }
-/* El PNG del logo ya es transparente: sin mix-blend-mode. */
-html .hero-center-logo img { mix-blend-mode: normal; }
-/* Pantallas bajas (portátiles 768 px o ventanas apaisadas) */
-@media (max-height: 820px) and (min-width: 1051px) {
-  html .hero { min-height: 520px; }
+/* En 2K la portada medía 2560×1340: su altura es siempre esa proporción del
+   ancho (52,34vw), así el backbanner se reduce entero con el mismo encuadre. */
+html .hero {
+  height: 52.34vw;
+  min-height: 0;
+  background-size: cover;
+  background-position: center top;
 }
 
-/* ── PORTADA: NOVEDADES Y VÍDEOS ────────────────────────────────────── */
-html .videos-section,
-html .novedades-wrap { background: var(--spg-fondo); }
-html .nov-left,
-html .nov-item,
-html .video-card-thumb,
-html .video-skeleton { border-radius: var(--spg-radio); }
-html .video-skeleton { background: var(--spg-celda); }
-html .video-skeleton::before,
-html .video-skeleton::after {
-  background: linear-gradient(90deg, var(--spg-celda) 25%, var(--spg-celda-hover) 50%, var(--spg-celda) 75%);
-  background-size: 200% 100%;
-}
-html .video-card-meta { color: var(--spg-etiqueta-2); }
-/* Vídeos: sin animación al pasar el cursor e icono de YouTube siempre visible */
+/* Títulos de sección proporcionales (2,2rem en 2K, sin pasar de ahí) y
+   cápsulas de las noticias legibles en pantallas medianas */
+html .novedades-heading,
+html .videos-heading { font-size: clamp(1.5rem, 1.1rem + 0.7vw, 2.2rem); }
+html .nov-item-title { font-size: clamp(0.78rem, 0.6rem + 0.3vw, 0.94rem); }
+
+/* ── VÍDEOS: sin animación al pasar el cursor e icono siempre visible ─ */
 html .video-card-thumb,
 html .video-card:hover .video-card-thumb { transform: none !important; transition: none !important; }
 html .video-card-play,
 html .video-card:hover .video-card-play { opacity: 1 !important; transition: none; }
-html .novedades-heading .ver-todo,
-html .videos-heading .ver-todo { color: var(--spg-etiqueta-2); opacity: 1; }
-html .novedades-heading .ver-todo:hover,
-html .videos-heading .ver-todo:hover { color: #fff; }
 
-/* Títulos de sección proporcionales al ancho (2,2rem en 2K, sin pasar de ahí) */
-html .novedades-heading,
-html .videos-heading { font-size: clamp(1.5rem, 1.1rem + 0.7vw, 2.2rem); }
-
-/* Las píldoras de las noticias tenían letra de 0,5rem en pantallas medianas */
-html .nov-item-title { font-size: clamp(0.78rem, 0.6rem + 0.3vw, 0.94rem); }
-
-/* Noticia destacada: foto arriba y cuerpo oscuro abajo, con la misma
-   proporción del panel original (787 × 835). */
+/* ── NOTICIA DESTACADA: foto arriba y cuerpo oscuro abajo ──────────── */
+/* Misma proporción del panel original (787 × 835). */
 html .nov-left-partida {
   background: #141414;
   justify-content: flex-start;
@@ -184,20 +70,18 @@ html .nov-left-foto {
   flex: 1 1 auto;
   min-height: 0;
   background: #111 center / cover no-repeat;
-  transition: filter 0.3s var(--spg-curva);
 }
-html .nov-left-partida:hover .nov-left-foto { filter: brightness(1.06); }
 html .nov-left-cuerpo {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   padding: clamp(1.1rem, 2.2vw, 2.2rem);
-  font-family: var(--spg-fuente-titular);
 }
+html .nov-left-etiqueta,
+html .nov-left-titulo,
+html .nov-left-fecha { font-family: var(--spg-fuente-titular); margin: 0; }
 html .nov-left-etiqueta {
-  margin: 0;
-  font-family: var(--spg-fuente-titular);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -205,110 +89,15 @@ html .nov-left-etiqueta {
   color: #fff;
 }
 html .nov-left-titulo {
-  margin: 0;
-  font-family: var(--spg-fuente-titular);
   font-size: clamp(1.4rem, 0.8rem + 1.5vw, 2.5rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
   color: #fff;
 }
-html .nov-left-fecha {
-  margin-top: 0.6rem;
-  font-family: var(--spg-fuente-titular);
-  font-size: 13px;
-  color: #a3a3a3;
-}
-html .nov-left-partida:hover .nov-left-titulo { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-
-/* ── TARJETAS (servidores, redes sociales, wiki) ────────────────────── */
-html .server-card,
-html .social-card,
-html .boss-card {
-  background: var(--spg-fondo);
-  border: 0.5px solid var(--spg-separador);
-  border-radius: var(--spg-radio-tarjeta);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
-  transition: background 0.3s var(--spg-curva), transform 0.3s var(--spg-curva), box-shadow 0.3s var(--spg-curva);
-}
-html .server-card:hover,
-html .social-card:hover,
-html .boss-card:hover {
-  background: var(--spg-celda);
-  border-color: var(--spg-separador);
-  transform: translateY(-2px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px rgba(0, 0, 0, 0.45);
-}
-html .boss-card.open:hover { transform: none; }
-
-/* Etiquetas en cápsula, como los "chips" de Apple */
-html .server-tag,
-html .social-tag {
-  background: var(--spg-celda);
-  border-color: transparent;
-  color: var(--spg-etiqueta-2);
-}
-html .server-game,
-html .social-platform,
-html .category-label,
-html .server-downloads-label { color: var(--spg-etiqueta-2); letter-spacing: 0.08em; }
-html .server-name,
-html .social-name { letter-spacing: -0.015em; }
-
-/* Botones de acción: píldora, sin mayúsculas forzadas */
-html .btn-modpack,
-html .btn-visit {
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
-  font-size: 13px;
-}
-html .btn-modpack:active,
-html .btn-visit:active { transform: scale(0.97); }
-html .btn-visit:not(.btn-visit-twitch) { background: var(--spg-rojo); }
-html .btn-visit:not(.btn-visit-twitch):hover { background: var(--spg-rojo-hover); }
-
-/* ── ARCHIVO: buscador de descargas en tarjeta oscura ───────────────── */
-html .selector-card {
-  background: var(--spg-fondo);
-  color: #fff;
-  border: 0.5px solid var(--spg-separador);
-  border-radius: 16px;
-}
-html .selector-card h2 { color: #fff; }
-html .search-bar { background: var(--spg-celda); border-radius: 10px; }
-html .search-bar:focus-within { background: var(--spg-celda-hover); }
-html .search-bar input { color: #fff; }
-html .search-bar input::placeholder { color: var(--spg-etiqueta-3); }
-html .search-bar svg { color: var(--spg-etiqueta-2); }
-html .search-results {
-  background: var(--spg-celda);
-  border-color: var(--spg-separador);
-  border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-}
-html .search-result-item { border-bottom-color: var(--spg-separador); }
-html .search-result-item:hover { background: var(--spg-celda-hover); }
-html .search-result-item.highlighted { background: rgba(173, 21, 25, 0.25); }
-html .sri-label { color: #fff; }
-html .sri-tag,
-html .search-no-results { color: var(--spg-etiqueta-2); }
-html .sel-row select {
-  color: #fff;
-  background-color: var(--spg-celda);
-  border: 1px solid var(--spg-celda);
-  border-radius: 10px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398989F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-}
-html .sel-row select option { background: var(--spg-celda); color: #fff; }
-html .sel-row select:focus { border-color: var(--spg-gris); }
-html .sel-row select:disabled { color: var(--spg-etiqueta-3); background-color: var(--spg-fondo); border-color: var(--spg-separador); }
-html .btn-descargar { border-radius: 999px; padding: 0.8rem 2.2rem; }
-html .btn-descargar:active { background: var(--spg-rojo-pulsado); }
-html .btn-descargar:disabled { background: var(--spg-celda-hover); color: var(--spg-etiqueta-3); }
+html .nov-left-fecha { margin-top: 0.6rem; font-size: 13px; color: #a3a3a3; }
 
 /* ── PIE: mayúsculas en gris, negrita grotesca ───────────────────────── */
-html .footer-bottom-bar { background: #000; }
 html .footer-bottom-bar span {
   font-family: var(--spg-fuente-titular);
   color: #a3a3a3;
@@ -322,63 +111,49 @@ html .footer-bottom-bar span {
 @media (max-width: 1050px) {
   /* La portada redefinía --nav-h a 99px después de la regla móvil (80px). */
   html:root { --nav-h: calc(80px + env(safe-area-inset-top)); }
-  /* Modo móvil: sin portada (ni backbanner ni logo grande). La página empieza
-     directamente en "Novedades", justo debajo del navbar. */
+  /* Sin portada (ni backbanner ni logo grande): empieza en "Novedades". */
   html .hero { display: none; }
   html #novedades-main { padding-top: calc(var(--nav-h) + 0.5rem); }
-
-  /* Modo móvil: navbar siempre translúcido, también arriba del todo. */
+  /* Navbar siempre translúcido (el translúcido original), también arriba. */
   html nav,
   html nav.scrolled {
-    background: rgba(28, 28, 30, 0.72);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    box-shadow: 0 0.5px 0 var(--spg-separador);
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 }
 
-/* ── BUSCADOR (lupa del navbar) — estilo Spotlight ──────────────────── */
+/* ── BUSCADOR (lupa del navbar) ─────────────────────────────────────── */
 html.spgb-bloqueo { overflow: hidden; }
 #spg-buscador {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  display: flex;
+  display: none;
   justify-content: center;
   align-items: flex-start;
   padding: max(12vh, 80px) 1rem 1rem;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s var(--spg-curva), visibility 0s linear 0.2s;
+  background: rgba(0, 0, 0, 0.75);
 }
-#spg-buscador.abierto { opacity: 1; visibility: visible; transition: opacity 0.2s var(--spg-curva); }
+#spg-buscador.abierto { display: flex; }
 #spg-buscador .spgb-caja {
   width: 100%;
   max-width: 640px;
   max-height: min(70vh, 560px);
   display: flex;
   flex-direction: column;
-  background: rgba(44, 44, 46, 0.82);
-  backdrop-filter: saturate(180%) blur(30px);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  border: 0.5px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
   overflow: hidden;
-  transform: translateY(-8px) scale(0.98);
-  transition: transform 0.25s var(--spg-curva);
 }
-#spg-buscador.abierto .spgb-caja { transform: none; }
 #spg-buscador .spgb-campo {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.95rem 1.1rem;
-  color: var(--spg-etiqueta-2);
-  border-bottom: 0.5px solid var(--spg-separador);
+  color: rgba(255, 255, 255, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 #spg-buscador input {
   flex: 1;
@@ -388,16 +163,15 @@ html.spgb-bloqueo { overflow: hidden; }
   outline: none;
   color: #fff;
   font: inherit;
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
+  font-size: 1.15rem;
 }
-#spg-buscador input::placeholder { color: var(--spg-etiqueta-3); }
+#spg-buscador input::placeholder { color: rgba(255, 255, 255, 0.35); }
 #spg-buscador input::-webkit-search-cancel-button { display: none; }
 #spg-buscador kbd {
   font: inherit;
   font-size: 11px;
-  color: var(--spg-etiqueta-2);
-  background: var(--spg-celda-hover);
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 6px;
   padding: 2px 7px;
 }
@@ -407,23 +181,22 @@ html.spgb-bloqueo { overflow: hidden; }
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.65rem 0.8rem;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
-#spg-buscador .spgb-lista li[aria-selected] { background: var(--spg-rojo); }
-#spg-buscador .spgb-lista li[data-i]:not([aria-selected]):hover { background: rgba(255, 255, 255, 0.07); }
+#spg-buscador .spgb-lista li[aria-selected] { background: #cc1a1a; }
 #spg-buscador .spgb-pagina {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--spg-etiqueta-2);
+  color: rgba(255, 255, 255, 0.5);
 }
-#spg-buscador li[aria-selected] .spgb-pagina { color: rgba(255, 255, 255, 0.75); }
-#spg-buscador .spgb-texto { font-size: 14px; line-height: 1.4; color: var(--spg-texto); overflow-wrap: anywhere; }
-#spg-buscador .spgb-texto mark { background: rgba(173, 21, 25, 0.55); color: #fff; border-radius: 3px; padding: 0 1px; }
+#spg-buscador li[aria-selected] .spgb-pagina { color: rgba(255, 255, 255, 0.8); }
+#spg-buscador .spgb-texto { font-size: 14px; line-height: 1.4; color: #fff; overflow-wrap: anywhere; }
+#spg-buscador .spgb-texto mark { background: rgba(204, 26, 26, 0.6); color: #fff; border-radius: 3px; padding: 0 1px; }
 #spg-buscador li[aria-selected] .spgb-texto mark { background: rgba(255, 255, 255, 0.25); }
-#spg-buscador .spgb-vacio { padding: 1.4rem 1rem; text-align: center; font-size: 14px; color: var(--spg-etiqueta-2); }
+#spg-buscador .spgb-vacio { padding: 1.4rem 1rem; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.5); }
 @media (max-width: 600px) {
   #spg-buscador { padding-top: calc(var(--nav-h, 80px) + 0.5rem); }
   #spg-buscador kbd { display: none; }

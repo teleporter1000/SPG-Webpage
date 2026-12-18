@@ -26,8 +26,8 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
     :root {
-      --pink: #AD1519;
-      --pink-light: #C41E23;
+      --pink: #cc1a1a;
+      --pink-light: #e02020;
       --nav-h: 99px;
       --gap: 20px;
     }
@@ -254,8 +254,8 @@
 
     /* ── HERO ── */
     :root {
-      --pink: #AD1519;
-      --pink-light: #C41E23;
+      --pink: #cc1a1a;
+      --pink-light: #e02020;
       --nav-h: 99px;
       --gap: 20px;
       --hero-bottom-gap: 100px;
@@ -1045,7 +1045,7 @@
 
     function renderError() {
       grid.innerHTML = `<p style="color:rgba(255,255,255,0.4);padding:2rem;grid-column:1/-1;text-align:center;">
-        No se pudieron cargar los vídeos. <a href="${CHANNEL_URL}" target="_blank" style="color:#AD1519;">Ver canal ↗</a>
+        No se pudieron cargar los vídeos. <a href="${CHANNEL_URL}" target="_blank" style="color:#cc1a1a;">Ver canal ↗</a>
       </p>`;
     }
 
@@ -1216,7 +1216,7 @@
     const heroVignette  = document.getElementById('hero-vignette');
     const novHeading    = document.querySelector('.novedades-heading');
     const colorBlack    = { r: 0,  g: 0,  b: 0  };
-    const colorGrey     = { r: 28, g: 28, b: 30  }; // #1C1C1E, fondo del instalador
+    const colorGrey     = { r: 26, g: 26, b: 26  };
 
     function lerp(a, b, t) {
       t = Math.max(0, Math.min(1, t));

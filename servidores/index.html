@@ -25,8 +25,8 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
     :root {
-      --pink: #AD1519;
-      --pink-light: #C41E23;
+      --pink: #cc1a1a;
+      --pink-light: #e02020;
       --nav-h: 99px;
     }
 
@@ -307,7 +307,7 @@
     .server-name {
       font-size: clamp(17px, 1rem + 0.6vw, 20px);
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.02em;
       color: #fff;
       line-height: 1.2;
       overflow-wrap: anywhere;
@@ -350,8 +350,8 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-    .status-online  { color: #30D158; background: rgba(48,209,88,0.12); border: 1px solid rgba(48,209,88,0.3); }
-    .status-offline { color: #FF453A; background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.3); }
+    .status-online  { color: #4ade80; background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); }
+    .status-offline { color: #f87171; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.3); }
     .status-loading { color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
 
     .server-downloads {
@@ -388,24 +388,24 @@
       align-items: center;
       justify-content: center;
       max-width: 100%;
-      font-family: inherit;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       line-height: 1.25;
       text-transform: uppercase;
       text-align: center;
       color: #fff;
-      background: #AD1519;
+      background: #cc1a1a;
       border: none;
       border-radius: 999px;
-      padding: 0.35rem 0.9rem;
+      padding: 0.2rem 0.75rem;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
       transition: background 0.18s, transform 0.15s;
     }
-    .btn-modpack:hover { background: #C41E23; transform: translateY(-1px); }
+    .btn-modpack:hover { background: #e02020; transform: translateY(-1px); }
 
     /* Tablet: las descargas pasan debajo, en fila, con la línea divisoria arriba */
     @media (max-width: 700px) {

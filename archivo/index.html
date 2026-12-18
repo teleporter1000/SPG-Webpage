@@ -23,7 +23,7 @@
   <style>  </style>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-    :root { --pink: #AD1519; --pink-light: #C41E23; --nav-h: 99px; }
+    :root { --pink: #cc1a1a; --pink-light: #e02020; --nav-h: 99px; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #000000; color: #fff; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* ── NAVBAR ── */
@@ -376,6 +376,17 @@
     .footer-bottom-bar span { font-size: 13px; color: rgba(255,255,255,0.55); letter-spacing: 0.05em; }
     .footer-bottom-bar span:nth-child(2) { text-align: center; }
     .footer-bottom-bar span:nth-child(3) { text-align: right; }
+    @media (max-width: 600px) {
+      main { padding-left: 1rem; padding-right: 1rem; }
+      .selector-card { padding: 2rem 1.5rem; }
+      .footer-bottom-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 2rem 1.5rem;
+      }
+    }
   </style>
   <link rel="stylesheet" href="/Zassets/spg-tema.css"/>
   <script src="/Zassets/spg-buscar.js" defer></script>
