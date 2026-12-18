@@ -24,7 +24,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     :root { --pink: #cc1a1a; --pink-light: #e02020; --nav-h: 99px; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #000000; color: #fff; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d0d; color: #fff; overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* ── NAVBAR ── */
     nav {
@@ -376,7 +376,21 @@
     .footer-bottom-bar span { font-size: 13px; color: rgba(255,255,255,0.55); letter-spacing: 0.05em; }
     .footer-bottom-bar span:nth-child(2) { text-align: center; }
     .footer-bottom-bar span:nth-child(3) { text-align: right; }
+    @media (max-width: 600px) {
+      main { padding-left: 1rem; padding-right: 1rem; }
+      .selector-card { padding: 2rem 1.5rem; }
+      .footer-bottom-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 2rem 1.5rem;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="/Zassets/spg-tema.css?v=20261218t"/>
+  <script src="/Zassets/spg-buscar.js?v=20261218p" defer></script>
+  <script src="/Zassets/spg-desplegables.js?v=20261218j" defer></script>
 </head>
 <body>
   <div id="nav-hover-zone"></div>
@@ -517,6 +531,8 @@
       dropdown.classList.remove('open');
       hamburger.classList.remove('open');
       nav.classList.remove('menu-open');
+      // Arriba del todo: el navbar vuelve a ser transparente al cerrar el menú.
+      if (window.scrollY <= 0) nav.classList.remove('scrolled');
       document.body.style.overflow = '';
     }
 
@@ -595,6 +611,8 @@
         applyState(0);
         return;
       }
+      // Barra de desplazamiento, teclado o enlaces: no pasan por 'wheel'.
+      if (navState === 0) { transitionY = y; applyState(1); }
       if (navState === 1 && transitionY !== null && y >= transitionY + HIDE_AFTER_PX) {
         hiddenY = y;
         applyState(2);
@@ -736,12 +754,22 @@
     selJuego.addEventListener('change', poblarServidoresYAutoSelect);
     selServidor.addEventListener('change', actualizarOS);
 
-    document.getElementById('btn-descargar').addEventListener('click', () => {
-      const juego   = selJuego.value;
-      const idx     = parseInt(selServidor.value);
-      const version = selVersion.value;
-      const url     = descargas[juego]?.[idx]?.[version];
-      if (!url) { alert('Descarga no disponible aún.'); return; }
+    // El botón solo se activa cuando los cuatro desplegables tienen una opción
+    // elegida y existe esa descarga; si no, queda gris y no se puede pulsar.
+    const btnDescargar = document.getElementById('btn-descargar');
+    function urlElegida() {
+      if (!selJuego.value || selServidor.value === '' || !selOS.value || !selVersion.value) return null;
+      return descargas[selJuego.value]?.[parseInt(selServidor.value)]?.[selVersion.value] || null;
+    }
+    function actualizarBoton() { btnDescargar.disabled = !urlElegida(); }
+    [selJuego, selServidor, selOS, selVersion].forEach(s => s.addEventListener('change', actualizarBoton));
+    // Algunas selecciones (p. ej. desde el buscador) se asignan sin evento "change".
+    setInterval(actualizarBoton, 200);
+    actualizarBoton();
+
+    btnDescargar.addEventListener('click', () => {
+      const url = urlElegida();
+      if (!url) return;
       const urls = Array.isArray(url) ? url : [url];
       urls.forEach(u => {
         const a = document.createElement('a');

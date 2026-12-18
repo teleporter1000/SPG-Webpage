@@ -1,0 +1,374 @@
+/* ════════════════════════════════════════════════════════════════════
+   SPG — Ajustes comunes de la web
+   Solo contiene arreglos de tamaño/adaptación y lo añadido a petición
+   (buscador, pie y vídeos). Los colores, botones
+   y fondos son los originales de cada página. Los selectores van precedidos
+   de "html" para ganar a los <style> en línea de cada página.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* Grotesca negra del pie */
+:root { --spg-fuente-titular: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+
+/* Sin barra de desplazamiento de la página (se sigue pudiendo desplazar con
+   la rueda, el teclado o el dedo) */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { display: none; }
+
+/* Lupa del navbar con el mismo blanco que "Obtener Asistencia" */
+html .nav-icon-btn { color: rgba(255, 255, 255, 0.9); }
+html .nav-icon-btn:hover { color: #fff; }
+/* Trazo más grueso: con el fino de antes, al ser tan pequeña, el blanco se
+   veía gris al lado del texto en negrita del botón */
+html .nav-icon-btn svg { stroke: currentColor; stroke-width: 2.8; }
+
+/* Texto encontrado con el buscador de la lupa: marcado en rojo */
+::highlight(spg-busqueda) { background-color: #cc1a1a; color: #fff; }
+
+/* ── NAVBAR: letra original (15 px) escalada para que nunca se monte ── */
+/* La letra mide 15 px a partir de ~1340 px de ancho y por debajo se reduce
+   en proporción (como el logo de la portada), para que los enlaces no se
+   monten sobre el logo ni sobre el botón "Obtener Asistencia". */
+@media (min-width: 1051px) {
+  html:root { --nav-fs: clamp(11px, 1.12vw, 15px); }
+  html nav {
+    padding-left: calc(clamp(1.5rem, 2.5vw, 4rem) + env(safe-area-inset-left));
+    padding-right: calc(clamp(1.5rem, 2.5vw, 4rem) + env(safe-area-inset-right));
+  }
+  /* Relleno original (0,55rem 1,1rem) desde ~1340 px y proporcional por debajo */
+  html .nav-link,
+  html .nav-btn-outline {
+    font-size: var(--nav-fs);
+    padding: clamp(6px, 0.6567vw, 0.55rem) clamp(11px, 1.3134vw, 1.1rem);
+  }
+}
+/* Con la letra escalada el botón ya cabe entre 1051 y 1250 px */
+@media (max-width: 1250px) and (min-width: 1051px) {
+  html .nav-btn-outline { display: inline-block; }
+}
+
+/* ── PORTADA: el logo y el backbanner escalan como en 2K ───────────── */
+/* Toda la portada (fondo + logo) es la de 2K reducida en bloque. En
+   2560×1440 el logo es idéntico al original: 1400 px de ancho
+   (1400/2560 = 54,6875vw) y centro al 20 % de la altura de la portada
+   (268 px). Esas proporciones se aplican a cualquier ancho.
+   En anchos pequeños el 20 % lo acercaría al navbar, así que su centro
+   nunca queda por encima de: fin del contenido del navbar (73 px) + 8 px de
+   margen + media altura del logo (54,6875vw × 145/2048 / 2 = 1,936vw). */
+html .hero-center-logo {
+  width: 54.6875vw;
+  max-width: none;
+  /* Centro calcado de la web publicada en 2560×1440 con el navegador en
+     ventana (zona visible 2545×1303 → centro a 241 px = 9,40vw). Va ligado
+     solo al ancho, igual que el fondo, así no se mueve al cambiar el alto. */
+  top: max(9.4vw, calc(81px + 1.936vw));
+}
+/* La altura de la portada es la original (alto de la ventana − 100 px, mínimo
+   580 px), para que "Novedades" asome siempre abajo al cargar la página.
+   El backbanner NO se adapta a esa altura: escala solo con el ancho, con el
+   mismo encuadre que en 2560×1440 (allí la imagen de 3440 px se ve a
+   2603 px de ancho = 101,68vw), anclado arriba. Lo que sobra por abajo se
+   recorta en la zona que ya se funde a negro. */
+html .hero {
+  /* La imagen NUNCA cambia de encuadre: siempre 101,68vw de ancho (alto =
+     52,36vw), anclada arriba. Si la portada es más alta que la imagen
+     (ventanas bajas o muy cuadradas), lo que sobra debajo se funde a negro
+     con la capa de degradado. Esa capa solo actúa en ese caso: cuando la
+     imagen llega al final de la portada, su inicio se va por debajo del
+     borde (el término × 1000) y no oscurece nada, así 2K queda idéntico. */
+  background-image:
+    linear-gradient(to bottom,
+      transparent max(calc(39.48vw - 9px), calc(39.48vw - 9px + (51.48vw - 9px - 100%) * 1000)),
+      #000        max(calc(51.48vw - 9px), calc(51.48vw - 9px + (51.48vw - 9px - 100%) * 1000))),
+    url('/Zassets/backbanner.png');
+  /* Fijo: la imagen siempre ocupa exactamente el ancho de la portada (como
+     la publicada en 2560×1440 en ventana) y el alto de la ventana no la
+     cambia nunca. */
+  background-size: 100% 100%, 100% auto;
+  background-position: 0 0, center top;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* Títulos de sección proporcionales (2,2rem en 2K, sin pasar de ahí) y
+   cápsulas de las noticias legibles en pantallas medianas */
+html .novedades-heading,
+html .videos-heading { font-size: clamp(1.5rem, 1.1rem + 0.7vw, 2.2rem); }
+html .nov-left-title,
+html .nov-item-title { font-size: clamp(0.78rem, 0.6rem + 0.3vw, 0.94rem); }
+
+/* Títulos "NOVEDADES" y "VÍDEOS" en mayúsculas, con la misma fuente que el
+   pie (SPANISHPROGAMERS · MADRID · MMXIX). El enlace "Ver canal" no cambia. */
+html .novedades-heading,
+html .videos-heading {
+  font-family: var(--spg-fuente-titular);
+  text-transform: uppercase;
+  /* 2 px menos que el tamaño anterior en todas las resoluciones */
+  font-size: clamp(calc(1.5rem - 2px), calc(1.1rem + 0.7vw - 2px), calc(2.2rem - 2px));
+}
+html .videos-heading .ver-todo { text-transform: none; }
+
+/* ── ARCHIVO: buscador de descargas oscuro y redondeado ─────────────── */
+/* Tarjeta como las de Servidores (fondo translúcido y borde suave), más
+   redondeada; campos y botón en píldora, como los botones de la web. */
+html .selector-card {
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow: none;
+}
+html .selector-card h2 {
+  font-family: var(--spg-fuente-titular);
+  text-transform: uppercase;
+  color: #fff;
+  text-align: center;
+}
+/* Tamaño original (540 px), una sección por línea y el botón centrado. */
+html .selector-card {
+  display: flex;
+  flex-direction: column;
+}
+html .selector-card > .btn-descargar { align-self: center; margin-top: 0.6rem; }
+html .selector-card .sel-row { min-width: 0; }
+@media (max-width: 600px) {
+  html .selector-card { padding: 2rem 1.5rem; }
+}
+
+/* Desplegables a medida (spg-desplegables.js): el <select> real queda
+   oculto y en su lugar va un botón en píldora con una lista oscura. */
+html .sel-row select.sd-oculto { display: none; }
+html .sd { position: relative; flex: 1; min-width: 0; }
+html .sd-boton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: inherit;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.95rem;
+  text-align: left;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.65rem 1.2rem;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+}
+html .sd-boton::after {
+  content: '';
+  flex-shrink: 0;
+  width: 12px; height: 12px;
+  margin-left: auto;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23bbbbbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.18s;
+}
+html .sd-texto { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .sd-boton:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+html .sd-abierto .sd-boton { border-color: rgba(255, 255, 255, 0.3); }
+html .sd-abierto .sd-boton::after { transform: rotate(180deg); }
+html .sd-vacio .sd-texto { color: rgba(255, 255, 255, 0.55); }
+html .sd-bloqueado .sd-boton {
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+html .sd-bloqueado .sd-texto { color: rgba(255, 255, 255, 0.3); }
+html .sd-lista {
+  display: none;
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+html .sd-abierto .sd-lista { display: block; }
+html .sd-lista li {
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+html .sd-lista li:hover,
+html .sd-lista li.sd-activo { background: rgba(255, 255, 255, 0.07); }
+html .sd-lista li[aria-selected] { background: rgba(204, 26, 26, 0.25); }
+html .search-bar {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding-left: 1.2rem;
+  padding-right: 1.2rem;
+}
+html .search-bar:focus-within { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.22); }
+html .search-bar input { color: #fff; }
+html .search-bar input::placeholder { color: rgba(255, 255, 255, 0.4); }
+html .search-bar svg { color: rgba(255, 255, 255, 0.5); }
+html .search-results {
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+html .search-result-item { border-bottom-color: rgba(255, 255, 255, 0.07); }
+html .search-result-item:hover { background: rgba(255, 255, 255, 0.07); }
+html .search-result-item.highlighted { background: rgba(204, 26, 26, 0.25); }
+html .sri-label { color: #fff; }
+html .sri-tag,
+html .search-no-results { color: rgba(255, 255, 255, 0.5); }
+html .sel-row select {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding-left: 1.2rem;
+  padding-right: 2.6rem;
+  background-position: right 1.2rem center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23bbbbbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+html .sel-row select option { background: #1a1a1a; color: #fff; }
+html .sel-row select:focus { border-color: rgba(255, 255, 255, 0.3); }
+html .sel-row select:disabled {
+  color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+html .btn-descargar { border-radius: 999px; padding: 0.75rem 2.2rem; text-transform: uppercase; }
+html .btn-descargar:disabled { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.35); }
+
+/* ── VÍDEOS: sin animación de ampliación al pasar el cursor ─────────── */
+/* (el icono de YouTube aparece al pasar el cursor, como en el original) */
+html .video-card-thumb,
+html .video-card:hover .video-card-thumb { transform: none !important; transition: none !important; }
+
+/* ── PIE: mayúsculas en gris, negrita grotesca ───────────────────────── */
+html .footer-bottom-bar span {
+  font-family: var(--spg-fuente-titular);
+  color: #a3a3a3;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── MÓVIL ──────────────────────────────────────────────────────────── */
+@media (max-width: 1050px) {
+  /* La portada redefinía --nav-h a 99px después de la regla móvil (80px). */
+  html:root { --nav-h: calc(80px + env(safe-area-inset-top)); }
+  /* Sin portada (ni backbanner ni logo grande): empieza en "Novedades". */
+  html .hero { display: none; }
+  html #novedades-main { padding-top: calc(var(--nav-h) + 0.5rem); }
+  /* Navbar siempre translúcido (el translúcido original), también arriba. */
+  html nav,
+  html nav.scrolled {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* ── BUSCADOR (lupa del navbar) — estilo Spotlight de macOS ────────── */
+html.spgb-bloqueo { overflow: hidden; }
+#spg-buscador {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+  justify-content: center;
+  align-items: flex-start;
+  /* Misma posición que antes del estilo Spotlight */
+  padding: max(12vh, 80px) 1rem 1rem;
+  /* Como Spotlight: la pantalla de detrás apenas se oscurece */
+  background: rgba(0, 0, 0, 0.18);
+}
+#spg-buscador.abierto { display: flex; }
+#spg-buscador .spgb-caja {
+  width: 100%;
+  max-width: 580px;
+  max-height: min(60vh, 500px);
+  display: flex;
+  flex-direction: column;
+  /* Cristal oscuro translúcido con desenfoque */
+  background: rgba(36, 36, 38, 0.72);
+  -webkit-backdrop-filter: saturate(180%) blur(40px);
+  backdrop-filter: saturate(180%) blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 0.5px rgba(0, 0, 0, 0.6),
+    0 30px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+#spg-buscador .spgb-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.2rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+#spg-buscador .spgb-campo svg { flex-shrink: 0; }
+#spg-buscador input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font: inherit;
+  font-size: 1.15rem;
+}
+#spg-buscador input::placeholder { color: rgba(255, 255, 255, 0.38); }
+#spg-buscador input::-webkit-search-cancel-button { display: none; }
+#spg-buscador .spgb-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0.45rem;
+  overflow-y: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+/* Con el campo vacío la parte de abajo sigue visible, aunque sin texto */
+#spg-buscador .spgb-lista:empty { min-height: 3.2rem; }
+/* Sin barra de desplazamiento visible (se puede seguir desplazando) */
+#spg-buscador .spgb-lista { scrollbar-width: none; }
+#spg-buscador .spgb-lista::-webkit-scrollbar { display: none; }
+#spg-buscador .spgb-lista li[data-i] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
+#spg-buscador .spgb-lista li[aria-selected] { background: #cc1a1a; }
+#spg-buscador .spgb-pagina {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+#spg-buscador li[aria-selected] .spgb-pagina { color: rgba(255, 255, 255, 0.8); }
+#spg-buscador .spgb-texto { font-size: 14px; line-height: 1.4; color: #fff; overflow-wrap: anywhere; }
+#spg-buscador .spgb-texto mark { background: rgba(204, 26, 26, 0.6); color: #fff; border-radius: 3px; padding: 0 1px; }
+#spg-buscador li[aria-selected] .spgb-texto mark { background: rgba(255, 255, 255, 0.25); }
+#spg-buscador .spgb-vacio {
+  padding: 0.95rem 1rem 1.05rem;
+  text-align: center;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.45);
+}
+@media (max-width: 600px) {
+  #spg-buscador { padding-top: calc(var(--nav-h, 80px) + 0.75rem); }
+  #spg-buscador .spgb-caja { border-radius: 22px; }
+}

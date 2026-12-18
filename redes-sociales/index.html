@@ -485,6 +485,8 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/Zassets/spg-tema.css?v=20261218t"/>
+  <script src="/Zassets/spg-buscar.js?v=20261218p" defer></script>
 </head>
 <body>
 
@@ -662,6 +664,8 @@
       dropdown.classList.remove('open');
       hamburger.classList.remove('open');
       nav.classList.remove('menu-open');
+      // Arriba del todo: el navbar vuelve a ser transparente al cerrar el menú.
+      if (window.scrollY <= 0) nav.classList.remove('scrolled');
       document.body.style.overflow = '';
     }
     hamburger.addEventListener('click', function(e) {
@@ -710,6 +714,8 @@
         return;
       }
       if (y <= 0) { transitionY = null; applyState(0); return; }
+      // Barra de desplazamiento, teclado o enlaces: no pasan por 'wheel'.
+      if (navState === 0) { transitionY = y; applyState(1); }
       if (navState === 1 && transitionY !== null && y >= transitionY + HIDE_AFTER_PX) { hiddenY = y; applyState(2); }
       if (navState === 2 && hiddenY !== null && y < hiddenY) { hiddenY = null; transitionY = null; applyState(1); }
     }, { passive: true });

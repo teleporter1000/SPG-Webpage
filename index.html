@@ -317,7 +317,7 @@
        NOVEDADES — Rockstar Store grid
        ════════════════════════════════ */
     .novedades-wrap {
-      background: #1a1a1a;
+      background: #141414;
       padding-bottom: 0;
     }
 
@@ -528,6 +528,8 @@
       .nov-right { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="/Zassets/spg-tema.css?v=20261218t"/>
+  <script src="/Zassets/spg-buscar.js?v=20261218p" defer></script>
 </head>
 <body>
 
@@ -607,7 +609,7 @@
 
   <!-- ══ NOVEDADES ══ -->
   <section class="novedades-wrap" id="novedades-main">
-    <p class="novedades-heading">Novedades <a href="#" class="ver-todo">Ver todo ↗</a></p>
+    <p class="novedades-heading">Novedades</p>
 
     <div class="novedades-body">
 
@@ -628,7 +630,7 @@
         <a href="/servidores/" class="nov-item" style="background: #111 url('/Zassets/noticia_larga.png') center center / cover no-repeat;">
           <div class="nov-item-body">
             <span class="nov-item-tag">Utilidades</span>
-            <p class="nov-item-title">Nuevo Modpack Manager <span class="pill-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="7 5 19 5 19 17"/></svg></span></p>
+            <p class="nov-item-title">Nuevo Modpack-SYNC <span class="pill-arrow"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="7 5 19 5 19 17"/></svg></span></p>
             <span class="nov-item-date">10/04/2026</span>
           </div>
         </a>
@@ -657,7 +659,7 @@
   <style>
     /* ── Sección vídeos ── */
     .videos-section {
-      background: #1a1a1a;
+      background: #141414;
       padding-bottom: 8rem;
     }
 
@@ -909,22 +911,74 @@
     const FEED_URL    = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
     const CHANNEL_URL = 'https://www.youtube.com/channel/UCDJHjhqvS83CbLJ2GA5kPng';
 
-    // Lista de proxies CORS — se prueban en orden hasta que uno funcione
-    const PROXIES = [
-      url => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
-      url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-      url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
-    ];
+    // Fuentes de vídeos, en orden. Cada una tiene un tiempo límite: antes, un proxy
+    // colgado dejaba los esqueletos de carga para siempre.
+    //  1. /videos.json — lo genera cada hora la GitHub Action .github/workflows/videos.yml
+    //     en el propio dominio, así que no depende de terceros.
+    //  2. rss2json — API pública con CORS, por si videos.json no existe o está viejo.
+    //  3. Última lista buena guardada en este navegador (localStorage).
+    const TIMEOUT_MS = 8000;
+    const CACHE_KEY  = 'spg-videos-v1';
+    const MAX_EDAD_JSON_MS = 3 * 24 * 3600 * 1000; // si videos.json tiene >3 días sin ningún vídeo nuevo, se prueba rss2json
 
     const grid = document.getElementById('videos-grid');
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function fetchConLimite(url, opciones = {}) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+      try {
+        const resp = await fetch(url, { ...opciones, signal: ctrl.signal });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return resp;
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    const valido = v => v && /^[\w-]{11}$/.test(v.id);
+
+    async function desdeJsonPropio() {
+      const resp = await fetchConLimite('/videos.json', { cache: 'no-cache' });
+      const data = await resp.json();
+      const items = (data.videos || []).filter(valido);
+      if (!items.length) throw new Error('videos.json vacío');
+      return items;
+    }
+
+    async function desdeRss2Json() {
+      const resp = await fetchConLimite(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(FEED_URL)}`);
+      const data = await resp.json();
+      if (data.status !== 'ok') throw new Error(data.message || 'rss2json');
+      const items = (data.items || []).map(it => ({
+        id:        (it.guid || '').split(':').pop() || (it.link || '').split('v=').pop(),
+        title:     it.title || '',
+        // rss2json da "2025-11-27 16:41:03" en UTC
+        published: (it.pubDate || '').replace(' ', 'T') + 'Z',
+      })).filter(valido);
+      if (!items.length) throw new Error('rss2json vacío');
+      return items;
+    }
+
+    function leerCache() {
+      try { return JSON.parse(localStorage.getItem(CACHE_KEY)) || null; } catch (_) { return null; }
+    }
+    function guardarCache(items) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(items.slice(0, 8))); } catch (_) {}
+    }
+
     function timeAgo(dateStr) {
       const diff = (Date.now() - new Date(dateStr)) / 1000;
-      if (diff < 3600)    return `hace ${Math.floor(diff / 60)} min`;
-      if (diff < 86400)   return `hace ${Math.floor(diff / 3600)} h`;
-      if (diff < 2592000) return `hace ${Math.floor(diff / 86400)} días`;
-      if (diff < 31536000) return `hace ${Math.floor(diff / 2592000)} meses`;
-      return `hace ${Math.floor(diff / 31536000)} años`;
+      if (!(diff >= 0)) return '';
+      const n = (valor, uno, varios) => `hace ${valor} ${valor === 1 ? uno : varios}`;
+      if (diff < 3600)     return `hace ${Math.max(1, Math.floor(diff / 60))} min`;
+      if (diff < 86400)    return `hace ${Math.floor(diff / 3600)} h`;
+      if (diff < 2592000)  return n(Math.floor(diff / 86400), 'día', 'días');
+      if (diff < 31536000) return n(Math.floor(diff / 2592000), 'mes', 'meses');
+      return n(Math.floor(diff / 31536000), 'año', 'años');
     }
 
     function playIcon() {
@@ -938,18 +992,19 @@
 
     function renderVideos(items) {
       grid.innerHTML = items.slice(0, 8).map(v => `
-        <div class="video-card" data-video-id="${v.id}" data-video-title="${v.title.replace(/"/g,'&quot;')}" style="cursor:pointer;">
+        <div class="video-card" data-video-id="${v.id}" data-video-title="${escapeHtml(v.title)}" style="cursor:pointer;">
           <div class="video-card-thumb">
             <img
               src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"
-              alt="${v.title}"
+              alt="${escapeHtml(v.title)}"
+              loading="lazy"
               data-maxres="https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg"
               onload="if(!this.dataset.upgraded){this.dataset.upgraded=1;var hi=new Image();hi.onload=function(){if(hi.naturalWidth>120)this_.src=hi.src;}.bind(this);var this_=this;hi.src=this.dataset.maxres;}"
             />
             ${playIcon()}
           </div>
           <div class="video-card-info">
-            <p class="video-card-title">${v.title}</p>
+            <p class="video-card-title">${escapeHtml(v.title)}</p>
             <span class="video-card-meta">${timeAgo(v.published)}</span>
           </div>
         </div>
@@ -995,52 +1050,32 @@
       </p>`;
     }
 
-    // Parsea la respuesta del proxy (allorigins devuelve {contents:...}, otros devuelven texto directo)
-    function parseXML(proxyResponse, isJSON) {
-      const text = isJSON ? proxyResponse.contents : proxyResponse;
-      const parser = new DOMParser();
-      return parser.parseFromString(text, 'text/xml');
-    }
+    const masReciente = items => Math.max(0, ...items.map(v => Date.parse(v.published) || 0));
 
-    function extractItems(xml) {
-      return Array.from(xml.querySelectorAll('entry')).map(e => ({
-        id:        e.querySelector('videoId')?.textContent
-                   || e.querySelector('id')?.textContent?.split(':').pop() || '',
-        title:     e.querySelector('title')?.textContent || '',
-        url:       e.querySelector('link')?.getAttribute('href') || '#',
-        published: e.querySelector('published')?.textContent || ''
-      }));
-    }
-
-    // Intenta cada proxy en secuencia
-    async function tryProxies() {
-      for (let i = 0; i < PROXIES.length; i++) {
-        try {
-          const proxyUrl = PROXIES[i](FEED_URL);
-          const resp = await fetch(proxyUrl);
-          if (!resp.ok) continue;
-
-          // allorigins devuelve JSON; corsproxy.io y codetabs devuelven XML directo
-          const isJSON = proxyUrl.includes('allorigins.win');
-          const data   = isJSON ? await resp.json() : await resp.text();
-          const xml    = parseXML(data, isJSON);
-
-          // Comprobar que no es un documento de error XML
-          if (xml.querySelector('parsererror')) continue;
-
-          const items = extractItems(xml);
-          if (items.length > 0) return items;
-        } catch (_) {
-          // Silencia el error y prueba el siguiente proxy
-        }
-      }
-      return null;
-    }
-
-    tryProxies().then(items => {
+    async function cargarVideos() {
+      let items = null;
+      try { items = await desdeJsonPropio(); } catch (_) {}
+      if (!items) items = leerCache();
+      // Se pinta en cuanto hay algo, sin esperar a terceros.
       if (items) renderVideos(items);
+
+      // Si no hay lista o el último vídeo tiene más de 3 días (la Action podría estar
+      // parada), se consulta rss2json y se repinta solo si trae algo más reciente.
+      if (!items || Date.now() - masReciente(items) > MAX_EDAD_JSON_MS) {
+        try {
+          const vivos = await desdeRss2Json();
+          if (!items || masReciente(vivos) > masReciente(items)) {
+            items = vivos;
+            renderVideos(items);
+          }
+        } catch (_) {}
+      }
+
+      if (items) guardarCache(items);
       else renderError();
-    });
+    }
+
+    cargarVideos();
   })();
   </script>
 
@@ -1072,6 +1107,8 @@
       overlay.classList.remove('open');
       hamburger.classList.remove('open');
       nav.classList.remove('menu-open');
+      // Arriba del todo: el navbar vuelve a ser transparente al cerrar el menú.
+      if (window.scrollY <= 0) nav.classList.remove('scrolled');
       document.body.style.overflow = '';
     }
 
@@ -1156,6 +1193,8 @@
         applyState(0);
         return;
       }
+      // Barra de desplazamiento, teclado o enlaces: no pasan por 'wheel'.
+      if (navState === 0) { transitionY = y; applyState(1); }
       if (navState === 1 && transitionY !== null && y >= transitionY + HIDE_AFTER_PX) {
         hiddenY = y;
         applyState(2);
@@ -1178,7 +1217,7 @@
     const heroVignette  = document.getElementById('hero-vignette');
     const novHeading    = document.querySelector('.novedades-heading');
     const colorBlack    = { r: 0,  g: 0,  b: 0  };
-    const colorGrey     = { r: 26, g: 26, b: 26  };
+    const colorGrey     = { r: 20, g: 20, b: 20  }; // #141414
 
     function lerp(a, b, t) {
       t = Math.max(0, Math.min(1, t));
@@ -1192,7 +1231,8 @@
 
       // — Hero vignette: transita el gradiente inferior de negro a gris
       //   mientras el usuario pasa el hero (0 → heroH)
-      const tHero = Math.max(0, Math.min(1, y / (heroH * 0.85)));
+      // En móvil el hero está oculto (altura 0): se salta su transición.
+      const tHero = heroH ? Math.max(0, Math.min(1, y / (heroH * 0.85))) : 1;
       const hr = lerp(colorBlack.r, colorGrey.r, tHero);
       const hg = lerp(colorBlack.g, colorGrey.g, tHero);
       const hb = lerp(colorBlack.b, colorGrey.b, tHero);
