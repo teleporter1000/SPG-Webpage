@@ -613,14 +613,13 @@
 
     <div class="novedades-body">
 
-      <!-- PANEL GRANDE IZQUIERDA -->
-      <a href="/archivo/" class="nov-left" style="background: #111 url('/Zassets/noticia_principal.png') center center / cover no-repeat; text-decoration:none;">
-        <div class="nov-left-text">
-          <div class="nov-left-info">
-            <span class="nov-left-tag">Destacado</span>
-            <p class="nov-left-title">Descarga de SPG 4.1 Ya Disponible <span class="pill-arrow"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="7 5 19 5 19 17"/></svg></span></p>
-            <p class="nov-left-date">18/04/2026</p>
-          </div>
+      <!-- PANEL GRANDE IZQUIERDA: foto arriba y cuerpo oscuro abajo -->
+      <a href="/archivo/" class="nov-left nov-left-partida">
+        <div class="nov-left-foto" style="background-image: url('/Zassets/noticia_principal.png');"></div>
+        <div class="nov-left-cuerpo">
+          <p class="nov-left-etiqueta">Destacado</p>
+          <h3 class="nov-left-titulo">Descarga de SPG 4.1 ya disponible</h3>
+          <time class="nov-left-fecha" datetime="2026-04-18">18 de abril de 2026</time>
         </div>
       </a>
 
@@ -1107,6 +1106,8 @@
       overlay.classList.remove('open');
       hamburger.classList.remove('open');
       nav.classList.remove('menu-open');
+      // Arriba del todo: el navbar vuelve a ser transparente al cerrar el menú.
+      if (window.scrollY <= 0) nav.classList.remove('scrolled');
       document.body.style.overflow = '';
     }
 
@@ -1229,7 +1230,8 @@
 
       // — Hero vignette: transita el gradiente inferior de negro a gris
       //   mientras el usuario pasa el hero (0 → heroH)
-      const tHero = Math.max(0, Math.min(1, y / (heroH * 0.85)));
+      // En móvil el hero está oculto (altura 0): se salta su transición.
+      const tHero = heroH ? Math.max(0, Math.min(1, y / (heroH * 0.85))) : 1;
       const hr = lerp(colorBlack.r, colorGrey.r, tHero);
       const hg = lerp(colorBlack.g, colorGrey.g, tHero);
       const hb = lerp(colorBlack.b, colorGrey.b, tHero);

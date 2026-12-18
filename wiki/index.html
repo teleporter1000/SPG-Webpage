@@ -1354,6 +1354,8 @@
     dropdown.classList.remove('open');
     hamburger.classList.remove('open');
     nav.classList.remove('menu-open');
+    // Arriba del todo: el navbar vuelve a ser transparente al cerrar el menú.
+    if (window.scrollY <= 0) nav.classList.remove('scrolled');
     document.body.style.overflow = '';
   }
 

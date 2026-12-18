@@ -22,6 +22,8 @@
   --spg-azul:          #0A84FF;  /* systemBlue: anillo de foco */
   --spg-texto:         #F5F5F7;
   --spg-curva:         cubic-bezier(0.25, 0.1, 0.25, 1);
+  /* Grotesca negra (pie y noticia destacada) */
+  --spg-fuente-titular: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   /* Variables que ya usan las páginas */
   --pink:       var(--spg-rojo);
@@ -77,7 +79,6 @@ html .nav-link {
 }
 html .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 html .nav-link.active { background: var(--spg-celda); color: #fff; }
-html .nav-btn-outline { font-weight: 600; letter-spacing: 0; }
 html .nav-icon-btn {
   width: 34px; height: 34px;
   justify-content: center;
@@ -102,6 +103,8 @@ html .nav-btn-outline {
   border-color: transparent;
   background: var(--spg-rojo);
   color: #fff;
+  font-weight: 600;
+  letter-spacing: 0;
   transition: background 0.18s;
 }
 html .nav-btn-outline:hover { background: var(--spg-rojo-hover); border-color: transparent; }
@@ -132,9 +135,8 @@ html .hero-center-logo {
   max-width: none;
   top: calc(var(--nav-h) + (100% - var(--nav-h)) * 0.135);
 }
-@media (max-width: 1050px) {
-  html .hero-center-logo { width: 90vw; }
-}
+/* El PNG del logo ya es transparente: sin mix-blend-mode. */
+html .hero-center-logo img { mix-blend-mode: normal; }
 /* Pantallas bajas (portátiles 768 px o ventanas apaisadas) */
 @media (max-height: 820px) and (min-width: 1051px) {
   html .hero { min-height: 520px; }
@@ -154,9 +156,11 @@ html .video-skeleton::after {
   background-size: 200% 100%;
 }
 html .video-card-meta { color: var(--spg-etiqueta-2); }
-html .video-card:hover .video-card-title { color: #fff; }
-html .video-card-thumb { transition: transform 0.2s; }
-html .video-card:hover .video-card-thumb { transform: scale(1.02); }
+/* Vídeos: sin animación al pasar el cursor e icono de YouTube siempre visible */
+html .video-card-thumb,
+html .video-card:hover .video-card-thumb { transform: none !important; transition: none !important; }
+html .video-card-play,
+html .video-card:hover .video-card-play { opacity: 1 !important; transition: none; }
 html .novedades-heading .ver-todo,
 html .videos-heading .ver-todo { color: var(--spg-etiqueta-2); opacity: 1; }
 html .novedades-heading .ver-todo:hover,
@@ -167,8 +171,55 @@ html .novedades-heading,
 html .videos-heading { font-size: clamp(1.5rem, 1.1rem + 0.7vw, 2.2rem); }
 
 /* Las píldoras de las noticias tenían letra de 0,5rem en pantallas medianas */
-html .nov-left-title,
 html .nov-item-title { font-size: clamp(0.78rem, 0.6rem + 0.3vw, 0.94rem); }
+
+/* Noticia destacada: foto arriba y cuerpo oscuro abajo, con la misma
+   proporción del panel original (787 × 835). */
+html .nov-left-partida {
+  background: #141414;
+  justify-content: flex-start;
+  color: #fff;
+}
+html .nov-left-foto {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #111 center / cover no-repeat;
+  transition: filter 0.3s var(--spg-curva);
+}
+html .nov-left-partida:hover .nov-left-foto { filter: brightness(1.06); }
+html .nov-left-cuerpo {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: clamp(1.1rem, 2.2vw, 2.2rem);
+  font-family: var(--spg-fuente-titular);
+}
+html .nov-left-etiqueta {
+  margin: 0;
+  font-family: var(--spg-fuente-titular);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+html .nov-left-titulo {
+  margin: 0;
+  font-family: var(--spg-fuente-titular);
+  font-size: clamp(1.4rem, 0.8rem + 1.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+html .nov-left-fecha {
+  margin-top: 0.6rem;
+  font-family: var(--spg-fuente-titular);
+  font-size: 13px;
+  color: #a3a3a3;
+}
+html .nov-left-partida:hover .nov-left-titulo { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
 /* ── TARJETAS (servidores, redes sociales, wiki) ────────────────────── */
 html .server-card,
@@ -256,8 +307,35 @@ html .btn-descargar { border-radius: 999px; padding: 0.8rem 2.2rem; }
 html .btn-descargar:active { background: var(--spg-rojo-pulsado); }
 html .btn-descargar:disabled { background: var(--spg-celda-hover); color: var(--spg-etiqueta-3); }
 
-/* ── PIE ────────────────────────────────────────────────────────────── */
-html .footer-bottom-bar span { color: var(--spg-etiqueta-2); }
+/* ── PIE: mayúsculas en gris, negrita grotesca ───────────────────────── */
+html .footer-bottom-bar { background: #000; }
+html .footer-bottom-bar span {
+  font-family: var(--spg-fuente-titular);
+  color: #a3a3a3;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── MÓVIL ──────────────────────────────────────────────────────────── */
+@media (max-width: 1050px) {
+  /* La portada redefinía --nav-h a 99px después de la regla móvil (80px). */
+  html:root { --nav-h: calc(80px + env(safe-area-inset-top)); }
+  /* Modo móvil: sin portada (ni backbanner ni logo grande). La página empieza
+     directamente en "Novedades", justo debajo del navbar. */
+  html .hero { display: none; }
+  html #novedades-main { padding-top: calc(var(--nav-h) + 0.5rem); }
+
+  /* Modo móvil: navbar siempre translúcido, también arriba del todo. */
+  html nav,
+  html nav.scrolled {
+    background: rgba(28, 28, 30, 0.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 0.5px 0 var(--spg-separador);
+  }
+}
 
 /* ── BUSCADOR (lupa del navbar) — estilo Spotlight ──────────────────── */
 html.spgb-bloqueo { overflow: hidden; }
@@ -323,12 +401,7 @@ html.spgb-bloqueo { overflow: hidden; }
   border-radius: 6px;
   padding: 2px 7px;
 }
-#spg-buscador .spgb-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0.4rem;
-  overflow-y: auto;
-}
+#spg-buscador .spgb-lista { list-style: none; margin: 0; padding: 0.4rem; overflow-y: auto; }
 #spg-buscador .spgb-lista li[data-i] {
   display: flex;
   flex-direction: column;
@@ -347,25 +420,10 @@ html.spgb-bloqueo { overflow: hidden; }
   color: var(--spg-etiqueta-2);
 }
 #spg-buscador li[aria-selected] .spgb-pagina { color: rgba(255, 255, 255, 0.75); }
-#spg-buscador .spgb-texto {
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--spg-texto);
-  overflow-wrap: anywhere;
-}
-#spg-buscador .spgb-texto mark {
-  background: rgba(173, 21, 25, 0.55);
-  color: #fff;
-  border-radius: 3px;
-  padding: 0 1px;
-}
+#spg-buscador .spgb-texto { font-size: 14px; line-height: 1.4; color: var(--spg-texto); overflow-wrap: anywhere; }
+#spg-buscador .spgb-texto mark { background: rgba(173, 21, 25, 0.55); color: #fff; border-radius: 3px; padding: 0 1px; }
 #spg-buscador li[aria-selected] .spgb-texto mark { background: rgba(255, 255, 255, 0.25); }
-#spg-buscador .spgb-vacio {
-  padding: 1.4rem 1rem;
-  text-align: center;
-  font-size: 14px;
-  color: var(--spg-etiqueta-2);
-}
+#spg-buscador .spgb-vacio { padding: 1.4rem 1rem; text-align: center; font-size: 14px; color: var(--spg-etiqueta-2); }
 @media (max-width: 600px) {
   #spg-buscador { padding-top: calc(var(--nav-h, 80px) + 0.5rem); }
   #spg-buscador kbd { display: none; }
