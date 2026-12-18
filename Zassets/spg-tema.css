@@ -18,6 +18,10 @@
   --spg-etiqueta-3:    #636366;  /* tertiaryLabel */
   --spg-verde:         #30D158;
   --spg-radio:         12px;
+  --spg-radio-tarjeta: 18px;
+  --spg-azul:          #0A84FF;  /* systemBlue: anillo de foco */
+  --spg-texto:         #F5F5F7;
+  --spg-curva:         cubic-bezier(0.25, 0.1, 0.25, 1);
 
   /* Variables que ya usan las páginas */
   --pink:       var(--spg-rojo);
@@ -25,9 +29,33 @@
 }
 
 html body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+html { scroll-behavior: smooth; color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Titulares con el interletrado apretado de Apple */
+html h1, html h2, html h3,
+html .novedades-heading, html .videos-heading { letter-spacing: -0.022em; }
+
+/* Selección de texto en rojo SPG (en lugar del azul del sistema) */
+::selection { background: rgba(173, 21, 25, 0.85); color: #fff; }
+/* Texto encontrado con el buscador: igual que una selección */
+::highlight(spg-busqueda) { background-color: var(--spg-rojo); color: #fff; }
+
+/* Anillo de foco al navegar con teclado */
+html :focus-visible { outline: 3px solid rgba(10, 132, 255, 0.6); outline-offset: 2px; border-radius: 8px; }
+html :focus:not(:focus-visible) { outline: none; }
+
+/* Barra de desplazamiento fina y oscura */
+html { scrollbar-width: thin; scrollbar-color: var(--spg-celda-hover) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--spg-celda-hover); border-radius: 99px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--spg-gris); }
 
 /* ── NAVBAR ─────────────────────────────────────────────────────────── */
 html nav.scrolled {
@@ -39,8 +67,35 @@ html nav.scrolled {
 html nav.menu-open { background: var(--spg-fondo) !important; box-shadow: none; }
 html .nav-dropdown { background: var(--spg-fondo); }
 html .nav-dropdown a:hover { background: var(--spg-celda); }
-html .nav-link:hover { background: rgba(255, 255, 255, 0.12); }
-html .nav-link.active { background: var(--spg-celda); }
+/* Enlaces como en apple.com: sin mayúsculas forzadas, peso medio */
+html .nav-link {
+  text-transform: none;
+  letter-spacing: -0.005em;
+  font-weight: 500;
+  font-size: 15px;
+  color: rgba(245, 245, 247, 0.82);
+}
+html .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+html .nav-link.active { background: var(--spg-celda); color: #fff; }
+html .nav-btn-outline { font-weight: 600; letter-spacing: 0; }
+html .nav-icon-btn {
+  width: 34px; height: 34px;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+html .nav-icon-btn:hover { background: rgba(255, 255, 255, 0.1); }
+html .nav-icon-btn svg { width: 16px; height: 16px; }
+
+/* Menú móvil a pantalla completa, como el de apple.com */
+html .nav-dropdown a {
+  text-transform: none;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(245, 245, 247, 0.9);
+}
+html .nav-dropdown .dd-assist { font-size: 1rem; text-transform: none; }
 
 /* "Obtener Asistencia": píldora roja como el botón principal del instalador */
 html .nav-btn-outline {
@@ -117,15 +172,50 @@ html .nov-item-title { font-size: clamp(0.78rem, 0.6rem + 0.3vw, 0.94rem); }
 
 /* ── TARJETAS (servidores, redes sociales, wiki) ────────────────────── */
 html .server-card,
-html .social-card {
+html .social-card,
+html .boss-card {
   background: var(--spg-fondo);
-  border-color: var(--spg-separador);
-  border-radius: var(--spg-radio);
+  border: 0.5px solid var(--spg-separador);
+  border-radius: var(--spg-radio-tarjeta);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: background 0.3s var(--spg-curva), transform 0.3s var(--spg-curva), box-shadow 0.3s var(--spg-curva);
 }
 html .server-card:hover,
-html .social-card:hover { background: var(--spg-celda); }
-html .boss-card { background: var(--spg-fondo); border-radius: var(--spg-radio); }
-html .boss-card:hover { background: var(--spg-celda); }
+html .social-card:hover,
+html .boss-card:hover {
+  background: var(--spg-celda);
+  border-color: var(--spg-separador);
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+html .boss-card.open:hover { transform: none; }
+
+/* Etiquetas en cápsula, como los "chips" de Apple */
+html .server-tag,
+html .social-tag {
+  background: var(--spg-celda);
+  border-color: transparent;
+  color: var(--spg-etiqueta-2);
+}
+html .server-game,
+html .social-platform,
+html .category-label,
+html .server-downloads-label { color: var(--spg-etiqueta-2); letter-spacing: 0.08em; }
+html .server-name,
+html .social-name { letter-spacing: -0.015em; }
+
+/* Botones de acción: píldora, sin mayúsculas forzadas */
+html .btn-modpack,
+html .btn-visit {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+html .btn-modpack:active,
+html .btn-visit:active { transform: scale(0.97); }
+html .btn-visit:not(.btn-visit-twitch) { background: var(--spg-rojo); }
+html .btn-visit:not(.btn-visit-twitch):hover { background: var(--spg-rojo-hover); }
 
 /* ── ARCHIVO: buscador de descargas en tarjeta oscura ───────────────── */
 html .selector-card {
@@ -168,3 +258,115 @@ html .btn-descargar:disabled { background: var(--spg-celda-hover); color: var(--
 
 /* ── PIE ────────────────────────────────────────────────────────────── */
 html .footer-bottom-bar span { color: var(--spg-etiqueta-2); }
+
+/* ── BUSCADOR (lupa del navbar) — estilo Spotlight ──────────────────── */
+html.spgb-bloqueo { overflow: hidden; }
+#spg-buscador {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(12vh, 80px) 1rem 1rem;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s var(--spg-curva), visibility 0s linear 0.2s;
+}
+#spg-buscador.abierto { opacity: 1; visibility: visible; transition: opacity 0.2s var(--spg-curva); }
+#spg-buscador .spgb-caja {
+  width: 100%;
+  max-width: 640px;
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(44, 44, 46, 0.82);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transition: transform 0.25s var(--spg-curva);
+}
+#spg-buscador.abierto .spgb-caja { transform: none; }
+#spg-buscador .spgb-campo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  color: var(--spg-etiqueta-2);
+  border-bottom: 0.5px solid var(--spg-separador);
+}
+#spg-buscador input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font: inherit;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+#spg-buscador input::placeholder { color: var(--spg-etiqueta-3); }
+#spg-buscador input::-webkit-search-cancel-button { display: none; }
+#spg-buscador kbd {
+  font: inherit;
+  font-size: 11px;
+  color: var(--spg-etiqueta-2);
+  background: var(--spg-celda-hover);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+#spg-buscador .spgb-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem;
+  overflow-y: auto;
+}
+#spg-buscador .spgb-lista li[data-i] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#spg-buscador .spgb-lista li[aria-selected] { background: var(--spg-rojo); }
+#spg-buscador .spgb-lista li[data-i]:not([aria-selected]):hover { background: rgba(255, 255, 255, 0.07); }
+#spg-buscador .spgb-pagina {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--spg-etiqueta-2);
+}
+#spg-buscador li[aria-selected] .spgb-pagina { color: rgba(255, 255, 255, 0.75); }
+#spg-buscador .spgb-texto {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--spg-texto);
+  overflow-wrap: anywhere;
+}
+#spg-buscador .spgb-texto mark {
+  background: rgba(173, 21, 25, 0.55);
+  color: #fff;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+#spg-buscador li[aria-selected] .spgb-texto mark { background: rgba(255, 255, 255, 0.25); }
+#spg-buscador .spgb-vacio {
+  padding: 1.4rem 1rem;
+  text-align: center;
+  font-size: 14px;
+  color: var(--spg-etiqueta-2);
+}
+@media (max-width: 600px) {
+  #spg-buscador { padding-top: calc(var(--nav-h, 80px) + 0.5rem); }
+  #spg-buscador kbd { display: none; }
+}

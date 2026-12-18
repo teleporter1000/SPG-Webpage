@@ -245,18 +245,26 @@
       min-height: calc(100vh + 200px);
     }
 
-    /* ── SERVER CARDS ── */
+    /* ── SERVER CARDS ──
+       Rejilla: logo | info | descargas. La línea divisoria es el borde izquierdo
+       de "descargas" y tiene el mismo espacio a cada lado (--sc-gap), así queda
+       centrada entre la info y los botones. Nada usa anchos fijos, de modo que
+       ningún texto ni botón puede salirse de la tarjeta al estrecharla. */
     .server-card {
+      --sc-gap: 1.5rem;
       width: 100%;
       max-width: 900px;
+      min-width: 0;
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.1);
       border-radius: 18px;
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 1.2rem;
+      column-gap: var(--sc-gap);
+      row-gap: 1rem;
       padding: 1.25rem 1.5rem;
+      overflow: hidden;
       transition: border-color 0.2s, background 0.2s;
     }
     .server-card:hover {
@@ -264,7 +272,6 @@
       background: rgba(255,255,255,0.07);
     }
     .server-logo {
-      flex-shrink: 0;
       width: 88px;
       height: 88px;
       border-radius: 12px;
@@ -277,7 +284,6 @@
       border-radius: 12px;
     }
     .server-logo-placeholder {
-      flex-shrink: 0;
       width: 88px;
       height: 88px;
       border-radius: 12px;
@@ -285,70 +291,10 @@
       border: 1px dashed rgba(255,255,255,0.15);
     }
     .server-info {
-      flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 0.3rem;
-    }
-    /* ── TABLET/INTERMEDIATE: downloads wraps below, no gap issues ── */
-    @media (max-width: 700px) and (min-width: 561px) {
-      .server-downloads {
-        width: 100%;
-        margin-left: 0;
-        padding-left: 0;
-        flex-direction: row;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 0.6rem;
-        border-top: 1px solid rgba(255,255,255,0.08);
-        padding-top: 0.6rem;
-      }
-      .server-downloads::before { display: none; }
-    }
-    /* ── MOBILE LAYOUT (≤ 560px) ── */
-    @media (max-width: 560px) {
-      .server-card {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 1.25rem 1rem;
-        gap: 0.75rem;
-      }
-      .server-logo,
-      .server-logo-placeholder {
-        width: 80px;
-        height: 80px;
-      }
-      .server-info {
-        width: 100%;
-        align-items: center;
-      }
-      .server-game,
-      .server-name,
-      .server-ip {
-        text-align: center;
-      }
-      .server-meta {
-        justify-content: center;
-        text-align: center;
-      }
-      .server-card .server-downloads {
-        width: 100%;
-        margin-left: 0;
-        padding-left: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: row;
-        gap: 0.5rem;
-        border-top: 1px solid rgba(255,255,255,0.08);
-        padding-top: 0.6rem;
-      }
-      .server-downloads::before { display: none; }
-      .server-downloads-label {
-        text-align: center;
-      }
     }
     .server-game {
       font-size: 11px;
@@ -356,20 +302,22 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: rgba(255,255,255,0.4);
+      overflow-wrap: anywhere;
     }
     .server-name {
-      font-size: 20px;
+      font-size: clamp(17px, 1rem + 0.6vw, 20px);
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
       color: #fff;
       line-height: 1.2;
+      overflow-wrap: anywhere;
     }
     .server-ip {
-      font-size: clamp(10px, 2.8vw, 13px);
+      font-size: 13px;
       font-weight: 500;
       color: rgba(255,255,255,0.45);
-      letter-spacing: 0.04em;
-      word-break: break-all;
+      letter-spacing: 0.02em;
+      overflow-wrap: anywhere;
     }
     .server-ip span { color: rgba(255,255,255,0.75); }
     .server-meta {
@@ -379,86 +327,122 @@
       margin-top: 0.3rem;
       align-items: flex-start;
       min-width: 0;
-      width: 100%;
+    }
+    .server-tag,
+    .server-status {
+      font-size: 12px;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      max-width: 100%;
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .server-tag {
-      font-size: clamp(9px, 2.8vw, 12px);
       font-weight: 500;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: rgba(255,255,255,0.5);
       background: rgba(255,255,255,0.07);
       border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 999px;
-      padding: 0.2rem 0.75rem;
-      white-space: normal;
-      word-break: break-word;
-      flex-shrink: 1;
-      min-width: 0;
-      max-width: 100%;
     }
     .server-status {
-      font-size: clamp(9px, 2.8vw, 12px);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 0.2rem 0.75rem;
-      border-radius: 999px;
-      white-space: normal;
-      word-break: break-word;
-      flex-shrink: 1;
-      max-width: 100%;
-    }
-    .status-online  { color: #4ade80; background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); }
-    .status-offline { color: #f87171; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.3); }
-    .status-loading { color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
-    .btn-modpack {
-      display: inline-flex;
-      align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: clamp(9px, 2.8vw, 11px);
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+    }
+    .status-online  { color: #30D158; background: rgba(48,209,88,0.12); border: 1px solid rgba(48,209,88,0.3); }
+    .status-offline { color: #FF453A; background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.3); }
+    .status-loading { color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+
+    .server-downloads {
+      min-width: 0;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding-left: var(--sc-gap);
+      position: relative;
+    }
+    /* Línea divisoria: vertical, centrada en altura y separada de los bordes */
+    .server-downloads::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 1px;
+      background: rgba(255,255,255,0.12);
+    }
+    .server-downloads-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+    }
+    .btn-modpack {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.25;
+      text-transform: uppercase;
+      text-align: center;
       color: #fff;
       background: #AD1519;
       border: none;
       border-radius: 999px;
-      padding: 0.2rem 0.75rem;
+      padding: 0.35rem 0.9rem;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
       transition: background 0.18s, transform 0.15s;
     }
     .btn-modpack:hover { background: #C41E23; transform: translateY(-1px); }
-    .server-downloads {
-      flex-shrink: 0;
-      width: 140px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      margin-left: 1.5rem;
-      padding-left: 0.6rem;
-      position: relative;
-    }
-    .server-downloads::before {
-      content: '';
-      position: absolute;
-      left: -0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      height: 60%;
-      width: 1px;
-      background: rgba(255,255,255,0.1);
-    }
 
-    .server-downloads-label {
-      font-size: clamp(9px, 2.8vw, 11px);
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.35);
+    /* Tablet: las descargas pasan debajo, en fila, con la línea divisoria arriba */
+    @media (max-width: 700px) {
+      .server-card { grid-template-columns: auto minmax(0, 1fr); }
+      .server-downloads {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 1rem 0 0;
+      }
+      /* La línea pasa a ser horizontal, centrada y con margen a los lados */
+      .server-downloads::before {
+        top: 0;
+        bottom: auto;
+        left: 12%;
+        right: 12%;
+        width: auto;
+        height: 1px;
+      }
+      .server-downloads-label { width: 100%; }
+    }
+    /* Móvil: todo apilado y centrado; los botones pueden partir su texto */
+    @media (max-width: 560px) {
+      .server-card {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+        padding: 1.25rem 1rem;
+        row-gap: 0.75rem;
+      }
+      .server-logo,
+      .server-logo-placeholder { width: 80px; height: 80px; }
+      .server-info { width: 100%; align-items: center; }
+      .server-meta { justify-content: center; }
+      .server-downloads { width: 100%; }
+      .btn-modpack { white-space: normal; }
     }
 
     /* ── FOOTER ── */
@@ -495,6 +479,7 @@
     }
   </style>
   <link rel="stylesheet" href="/Zassets/spg-tema.css"/>
+  <script src="/Zassets/spg-buscar.js" defer></script>
 </head>
 <body>
 
