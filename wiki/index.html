@@ -635,6 +635,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/Zassets/spg-tema.css"/>
 </head>
 <body>
 
@@ -1523,6 +1524,8 @@
 
     // DESKTOP
     if (y <= 0) { transitionY = null; applyState(0); return; }
+    // Barra de desplazamiento, teclado o enlaces: no pasan por 'wheel'.
+    if (navState === 0) { transitionY = y; applyState(1); }
     if (navState === 1 && transitionY !== null && y >= transitionY + HIDE_AFTER_PX) { hiddenY = y; applyState(2); }
     if (navState === 2 && hiddenY !== null && y < hiddenY) { hiddenY = null; transitionY = null; applyState(1); }
   }, { passive: true });
