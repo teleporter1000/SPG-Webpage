@@ -376,20 +376,7 @@
     .footer-bottom-bar span { font-size: 13px; color: rgba(255,255,255,0.55); letter-spacing: 0.05em; }
     .footer-bottom-bar span:nth-child(2) { text-align: center; }
     .footer-bottom-bar span:nth-child(3) { text-align: right; }
-    @media (max-width: 600px) {
-      main { padding-left: 1rem; padding-right: 1rem; }
-      .selector-card { padding: 2rem 1.5rem; }
-      .footer-bottom-bar {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 2rem 1.5rem;
-      }
-    }
   </style>
-  <link rel="stylesheet" href="/Zassets/spg-tema.css"/>
-  <script src="/Zassets/spg-buscar.js" defer></script>
 </head>
 <body>
   <div id="nav-hover-zone"></div>
@@ -530,8 +517,6 @@
       dropdown.classList.remove('open');
       hamburger.classList.remove('open');
       nav.classList.remove('menu-open');
-      // Arriba del todo: el navbar vuelve a ser transparente al cerrar el menú.
-      if (window.scrollY <= 0) nav.classList.remove('scrolled');
       document.body.style.overflow = '';
     }
 
@@ -610,8 +595,6 @@
         applyState(0);
         return;
       }
-      // Barra de desplazamiento, teclado o enlaces: no pasan por 'wheel'.
-      if (navState === 0) { transitionY = y; applyState(1); }
       if (navState === 1 && transitionY !== null && y >= transitionY + HIDE_AFTER_PX) {
         hiddenY = y;
         applyState(2);
